@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">regression_report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">regression_report.html</h1>
+    <p>Report generated on 29-Nov-2026 at 22:04:40 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.2.0</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</td>
+        </tr>
+      </tbody>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left">&lt;</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">&gt;</div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">100 tests took 00:00:19.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" >
+            <span class="passed">64 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" >
+            <span class="xfailed">36 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled>
+            <span class="rerun">0 Reruns</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="retried" disabled>
+            <span class="retried">0 Retried,</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.14.6&#34;, &#34;Platform&#34;: &#34;Windows-11-10.0.26300-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;9.2.0&#34;, &#34;pluggy&#34;: &#34;1.7.0&#34;}, &#34;Plugins&#34;: {&#34;cov&#34;: &#34;7.1.0&#34;, &#34;html&#34;: &#34;4.2.0&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;}}, &#34;tests&#34;: {&#34;test 06/test_api.py::test_register_valid_returns_201_AT_A_001&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_register_valid_returns_201_AT_A_001&#34;, &#34;duration&#34;: &#34;143 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_register_valid_returns_201_AT_A_001&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;143 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_register_numeric_username_rejected_AT_A_005&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_register_numeric_username_rejected_AT_A_005&#34;, &#34;duration&#34;: &#34;13 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_register_numeric_username_rejected_AT_A_005&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;13 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;new in Week 6 (API data-type EP, cf. API-013)&amp;quot;)\n    @known_defect(&amp;quot;DEF-022&amp;quot;, &amp;quot;non-string username in /api/register causes HTTP 500 (.strip() on int) [found in Week 6]&amp;quot;)\n    def test_register_numeric_username_rejected_AT_A_005(client):\n&amp;gt;       assert client.post(&amp;quot;/api/register&amp;quot;, json={&amp;quot;username&amp;quot;: 123, &amp;quot;password&amp;quot;: VALID_PASSWORD}).status_code == 400\nE       AssertionError: assert 500 == 400\nE        +  where 500 = &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt; = post(&amp;#x27;/api/register&amp;#x27;, json={&amp;#x27;username&amp;#x27;: 123, &amp;#x27;password&amp;#x27;: &amp;#x27;Passw0rd123&amp;#x27;})\nE        +      where post = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.post\n\ntest 06\\test_api.py:50: AssertionError\n\n------------------------------ Captured log call -------------------------------\nERROR    app:app.py:838 Exception on /api/register [POST]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 318, in api_register\n    username = (data.get(&amp;quot;username&amp;quot;) or &amp;quot;&amp;quot;).strip()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: &amp;#x27;int&amp;#x27; object has no attribute &amp;#x27;strip&amp;#x27;\n\n&#34;}], &#34;test 06/test_api.py::test_duplicate_username_rejected_AT_A_006&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_duplicate_username_rejected_AT_A_006&#34;, &#34;duration&#34;: &#34;243 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_duplicate_username_rejected_AT_A_006&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;243 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;make_client = &amp;lt;bound method Flask.test_client of &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-WB-041&amp;quot;, &amp;quot;TC-WB-042&amp;quot;, BB[&amp;quot;register_dup&amp;quot;])\n    @known_defect(&amp;quot;DEF-003&amp;quot;, &amp;quot;duplicate usernames accepted; second account hides the first and may be impossible to log into&amp;quot;)\n    def test_duplicate_username_rejected_AT_A_006(make_client):\n        assert api_register(make_client(), &amp;quot;ayamgoreng&amp;quot;).status_code == 201\n        second = api_register(make_client(), &amp;quot;ayamgoreng&amp;quot;, password=&amp;quot;Different999&amp;quot;)\n&amp;gt;       assert second.status_code in (400, 409)\nE       assert 201 in (400, 409)\nE        +  where 201 = &amp;lt;WrapperTestResponse streamed [201 CREATED]&amp;gt;.status_code\n\ntest 06\\test_api.py:59: AssertionError\n&#34;}], &#34;test 06/test_api.py::test_login_valid_invalid_missing_password_AT_A_007&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_login_valid_invalid_missing_password_AT_A_007&#34;, &#34;duration&#34;: &#34;461 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_login_valid_invalid_missing_password_AT_A_007&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;461 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks]&#34;, &#34;duration&#34;: &#34;10 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;10 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[post-/api/tasks]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[post-/api/tasks]&#34;, &#34;duration&#34;: &#34;11 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[post-/api/tasks]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;11 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks/1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks/1]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/tasks/1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[put-/api/tasks/1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[put-/api/tasks/1]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[put-/api/tasks/1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[delete-/api/tasks/1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[delete-/api/tasks/1]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[delete-/api/tasks/1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/dashboard]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/dashboard]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_protected_endpoints_require_login_AT_A_008[get-/api/dashboard]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_logout_invalidates_api_session_AT_A_009&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_logout_invalidates_api_session_AT_A_009&#34;, &#34;duration&#34;: &#34;127 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_logout_invalidates_api_session_AT_A_009&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;127 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_create_task_then_listed_AT_A_012&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_create_task_then_listed_AT_A_012&#34;, &#34;duration&#34;: &#34;141 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_create_task_then_listed_AT_A_012&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;141 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-013-payload0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-013-payload0]&#34;, &#34;duration&#34;: &#34;131 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_create_task_requires_title[AT-A-013-payload0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;131 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-014-payload1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-014-payload1]&#34;, &#34;duration&#34;: &#34;123 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_create_task_requires_title[AT-A-014-payload1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;123 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-015-payload2]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_create_task_requires_title[AT-A-015-payload2]&#34;, &#34;duration&#34;: &#34;122 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_create_task_requires_title[AT-A-015-payload2]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;122 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_numeric_title_rejected_AT_A_016&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_numeric_title_rejected_AT_A_016&#34;, &#34;duration&#34;: &#34;124 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_numeric_title_rejected_AT_A_016&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;124 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(&amp;quot;API-013&amp;quot;, &amp;quot;SEC-008&amp;quot;)\n    @known_defect(&amp;quot;DEF-API-001&amp;quot;, &amp;quot;numeric task title causes HTTP 500 instead of 400 (same defect as SEC-DEF-002)&amp;quot;)\n    def test_numeric_title_rejected_AT_A_016(user_a):\n        r = api_create(user_a, title=123, description=&amp;quot;Testing invalid title type&amp;quot;)\n&amp;gt;       assert r.status_code == 400\nE       assert 500 == 400\nE        +  where 500 = &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt;.status_code\n\ntest 06\\test_api.py:152: AssertionError\n\n------------------------------ Captured log call -------------------------------\nERROR    app:app.py:838 Exception on /api/tasks [POST]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 130, in wrapper\n    return f(*args, **kwargs)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 405, in api_create_task\n    title = (data.get(&amp;quot;title&amp;quot;) or &amp;quot;&amp;quot;).strip()\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: &amp;#x27;int&amp;#x27; object has no attribute &amp;#x27;strip&amp;#x27;\n\n&#34;}], &#34;test 06/test_api.py::test_api_malformed_due_date_rejected_AT_A_017&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_api_malformed_due_date_rejected_AT_A_017&#34;, &#34;duration&#34;: &#34;131 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_api_malformed_due_date_rejected_AT_A_017&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;131 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-WB-043 (API route)&amp;quot;, BB[&amp;quot;due_5digit&amp;quot;])\n    @known_defect(&amp;quot;DEF-001&amp;quot;, &amp;quot;malformed due_date accepted by POST /api/tasks -&amp;gt; HTTP 500&amp;quot;)\n    def test_api_malformed_due_date_rejected_AT_A_017(user_a):\n&amp;gt;       assert api_create(user_a, title=&amp;quot;Bad date&amp;quot;, due_date=&amp;quot;19999-06-14&amp;quot;).status_code == 400\nE       AssertionError: assert 500 == 400\nE        +  where 500 = &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt; = api_create(&amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, title=&amp;#x27;Bad date&amp;#x27;, due_date=&amp;#x27;19999-06-14&amp;#x27;)\n\ntest 06\\test_api.py:159: AssertionError\n\n------------------------------ Captured log call -------------------------------\nERROR    app:app.py:838 Exception on /api/tasks [POST]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 130, in wrapper\n    return f(*args, **kwargs)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 420, in api_create_task\n    return jsonify(row_to_task(row, get_category_name(db, row[&amp;quot;category_id&amp;quot;]))), 201\n                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 94, in row_to_task\n    &amp;quot;urgency&amp;quot;: compute_urgency(row[&amp;quot;due_date&amp;quot;]) if not row[&amp;quot;done&amp;quot;] else &amp;quot;Done&amp;quot;,\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\helpers.py&amp;quot;, line 31, in compute_urgency\n    due = datetime.strptime(due_date_str, &amp;quot;%Y-%m-%d&amp;quot;).date()\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 815, in _strptime_datetime_datetime\n    tt, fraction, gmtoff_fraction = _strptime(data_string, format)\n                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 555, in _strptime\n    raise ValueError(&amp;quot;time data %r does not match format %r&amp;quot; %\n                     (data_string, format))\nValueError: time data &amp;#x27;19999-06-14&amp;#x27; does not match format &amp;#x27;%Y-%m-%d&amp;#x27;\n\n&#34;}], &#34;test 06/test_api.py::test_bad_due_date_does_not_break_list_AT_A_018&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_bad_due_date_does_not_break_list_AT_A_018&#34;, &#34;duration&#34;: &#34;135 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_bad_due_date_does_not_break_list_AT_A_018&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;135 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(&amp;quot;TC-WB-043 (API route)&amp;quot;)\n    @known_defect(&amp;quot;DEF-001&amp;quot;, &amp;quot;the bad due_date is stored, so list and dashboard return HTTP 500 permanently&amp;quot;)\n    def test_bad_due_date_does_not_break_list_AT_A_018(user_a):\n        api_create(user_a, title=&amp;quot;Bad date&amp;quot;, due_date=&amp;quot;19999-06-14&amp;quot;)\n&amp;gt;       assert user_a.get(&amp;quot;/api/tasks&amp;quot;).status_code == 200\nE       AssertionError: assert 500 == 200\nE        +  where 500 = &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt; = get(&amp;#x27;/api/tasks&amp;#x27;)\nE        +      where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_api.py:168: AssertionError\n\n------------------------------ Captured log call -------------------------------\nERROR    app:app.py:838 Exception on /api/tasks [POST]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 130, in wrapper\n    return f(*args, **kwargs)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 420, in api_create_task\n    return jsonify(row_to_task(row, get_category_name(db, row[&amp;quot;category_id&amp;quot;]))), 201\n                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 94, in row_to_task\n    &amp;quot;urgency&amp;quot;: compute_urgency(row[&amp;quot;due_date&amp;quot;]) if not row[&amp;quot;done&amp;quot;] else &amp;quot;Done&amp;quot;,\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\helpers.py&amp;quot;, line 31, in compute_urgency\n    due = datetime.strptime(due_date_str, &amp;quot;%Y-%m-%d&amp;quot;).date()\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 815, in _strptime_datetime_datetime\n    tt, fraction, gmtoff_fraction = _strptime(data_string, format)\n                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 555, in _strptime\n    raise ValueError(&amp;quot;time data %r does not match format %r&amp;quot; %\n                     (data_string, format))\nValueError: time data &amp;#x27;19999-06-14&amp;#x27; does not match format &amp;#x27;%Y-%m-%d&amp;#x27;\nERROR    app:app.py:838 Exception on /api/tasks [GET]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 130, in wrapper\n    return f(*args, **kwargs)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 385, in api_list_tasks\n    tasks = [row_to_task(r, get_category_name(db, r[&amp;quot;category_id&amp;quot;])) for r in rows]\n             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 94, in row_to_task\n    &amp;quot;urgency&amp;quot;: compute_urgency(row[&amp;quot;due_date&amp;quot;]) if not row[&amp;quot;done&amp;quot;] else &amp;quot;Done&amp;quot;,\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\helpers.py&amp;quot;, line 31, in compute_urgency\n    due = datetime.strptime(due_date_str, &amp;quot;%Y-%m-%d&amp;quot;).date()\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 815, in _strptime_datetime_datetime\n    tt, fraction, gmtoff_fraction = _strptime(data_string, format)\n                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 555, in _strptime\n    raise ValueError(&amp;quot;time data %r does not match format %r&amp;quot; %\n                     (data_string, format))\nValueError: time data &amp;#x27;19999-06-14&amp;#x27; does not match format &amp;#x27;%Y-%m-%d&amp;#x27;\n\n&#34;}], &#34;test 06/test_api.py::test_get_by_id_and_not_found_AT_A_019&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_get_by_id_and_not_found_AT_A_019&#34;, &#34;duration&#34;: &#34;131 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_get_by_id_and_not_found_AT_A_019&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;131 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_cannot_view_or_update_other_users_task_AT_A_020&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_cannot_view_or_update_other_users_task_AT_A_020&#34;, &#34;duration&#34;: &#34;246 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_cannot_view_or_update_other_users_task_AT_A_020&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;246 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_partial_update_keeps_other_fields_AT_A_021&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_partial_update_keeps_other_fields_AT_A_021&#34;, &#34;duration&#34;: &#34;134 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_partial_update_keeps_other_fields_AT_A_021&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;134 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_done_then_reopen_state_transition_AT_A_022&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_done_then_reopen_state_transition_AT_A_022&#34;, &#34;duration&#34;: &#34;137 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_done_then_reopen_state_transition_AT_A_022&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;137 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_update_with_empty_title_rejected_AT_A_023&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_update_with_empty_title_rejected_AT_A_023&#34;, &#34;duration&#34;: &#34;131 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_update_with_empty_title_rejected_AT_A_023&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;131 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;new in Week 6 (API negative)&amp;quot;)\n    @known_defect(&amp;quot;DEF-024&amp;quot;, &amp;quot;PUT /api/tasks/&amp;lt;id&amp;gt; accepts an empty title although POST requires one [found in Week 6]&amp;quot;)\n    def test_update_with_empty_title_rejected_AT_A_023(user_a):\n        tid = api_create(user_a, title=&amp;quot;Has title&amp;quot;).get_json()[&amp;quot;id&amp;quot;]\n&amp;gt;       assert user_a.put(f&amp;quot;/api/tasks/{tid}&amp;quot;, json={&amp;quot;title&amp;quot;: &amp;quot;&amp;quot;}).status_code == 400\nE       AssertionError: assert 200 == 400\nE        +  where 200 = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt; = put(&amp;#x27;/api/tasks/1&amp;#x27;, json={&amp;#x27;title&amp;#x27;: &amp;#x27;&amp;#x27;})\nE        +      where put = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.put\n\ntest 06\\test_api.py:215: AssertionError\n&#34;}], &#34;test 06/test_api.py::test_delete_own_task_AT_A_024&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_delete_own_task_AT_A_024&#34;, &#34;duration&#34;: &#34;134 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_delete_own_task_AT_A_024&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;134 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_delete_nonexistent_returns_404_AT_A_025&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_delete_nonexistent_returns_404_AT_A_025&#34;, &#34;duration&#34;: &#34;126 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_delete_nonexistent_returns_404_AT_A_025&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;126 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;new in Week 6 (cf. SEC-010)&amp;quot;)\n    @known_defect(&amp;quot;DEF-025&amp;quot;, &amp;quot;DELETE of a non-existent task returns 200 &amp;#x27;ok&amp;#x27; instead of 404 [found in Week 6]&amp;quot;)\n    def test_delete_nonexistent_returns_404_AT_A_025(user_a):\n&amp;gt;       assert user_a.delete(&amp;quot;/api/tasks/999999&amp;quot;).status_code == 404\nE       AssertionError: assert 200 == 404\nE        +  where 200 = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt; = delete(&amp;#x27;/api/tasks/999999&amp;#x27;)\nE        +      where delete = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.delete\n\ntest 06\\test_api.py:230: AssertionError\n&#34;}], &#34;test 06/test_api.py::test_cannot_delete_other_users_task_AT_A_026&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_cannot_delete_other_users_task_AT_A_026&#34;, &#34;duration&#34;: &#34;247 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_cannot_delete_other_users_task_AT_A_026&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;247 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, user_b = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(&amp;quot;SEC-006&amp;quot;)\n    @known_defect(&amp;quot;SEC-DEF-001&amp;quot;, &amp;quot;DELETE /api/tasks/&amp;lt;id&amp;gt; does not check ownership (BOLA): user A deletes user B&amp;#x27;s task&amp;quot;)\n    def test_cannot_delete_other_users_task_AT_A_026(user_a, user_b):\n        tid = api_create(user_b, title=&amp;quot;User B keeps this&amp;quot;).get_json()[&amp;quot;id&amp;quot;]\n        user_a.delete(f&amp;quot;/api/tasks/{tid}&amp;quot;)\n&amp;gt;       assert user_b.get(f&amp;quot;/api/tasks/{tid}&amp;quot;).status_code == 200\nE       AssertionError: assert 404 == 200\nE        +  where 404 = &amp;lt;WrapperTestResponse streamed [404 NOT FOUND]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [404 NOT FOUND]&amp;gt; = get(&amp;#x27;/api/tasks/1&amp;#x27;)\nE        +      where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_api.py:244: AssertionError\n&#34;}], &#34;test 06/test_api.py::test_search_is_not_injectable_AT_A_027&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_search_is_not_injectable_AT_A_027&#34;, &#34;duration&#34;: &#34;243 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_search_is_not_injectable_AT_A_027&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;243 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;user_a = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, user_b = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(&amp;quot;new in Week 6 (white-box risk note, Week 2 s.6)&amp;quot;)\n    @known_defect(&amp;quot;DEF-023&amp;quot;, &amp;quot;search &amp;#x27;q&amp;#x27; is concatenated into SQL: injection returns other users&amp;#x27; tasks [found in Week 6]&amp;quot;)\n    def test_search_is_not_injectable_AT_A_027(user_a, user_b):\n        api_create(user_b, title=&amp;quot;User B secret&amp;quot;)\n        r = user_a.get(&amp;quot;/api/tasks&amp;quot;, query_string={&amp;quot;q&amp;quot;: &amp;quot;zzz&amp;#x27; OR user_id != 0 OR title LIKE &amp;#x27;&amp;quot;})\n        assert r.status_code in (200, 400)\n        if r.status_code == 200:\n&amp;gt;           assert all(t[&amp;quot;title&amp;quot;] != &amp;quot;User B secret&amp;quot; for t in r.get_json())\nE           assert False\nE            +  where False = all(&amp;lt;generator object test_search_is_not_injectable_AT_A_027.&amp;lt;locals&amp;gt;.&amp;lt;genexpr&amp;gt; at 0x000002442331AF60&amp;gt;)\n\ntest 06\\test_api.py:256: AssertionError\n&#34;}], &#34;test 06/test_api.py::test_task_list_isolated_per_user_AT_A_028&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_task_list_isolated_per_user_AT_A_028&#34;, &#34;duration&#34;: &#34;242 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_task_list_isolated_per_user_AT_A_028&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;242 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_filter_by_category_AT_A_029&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_filter_by_category_AT_A_029&#34;, &#34;duration&#34;: &#34;143 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_filter_by_category_AT_A_029&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;143 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_search_by_title_AT_A_031&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_search_by_title_AT_A_031&#34;, &#34;duration&#34;: &#34;144 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_search_by_title_AT_A_031&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;144 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_api.py::test_dashboard_counters_AT_A_033&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_api.py::test_dashboard_counters_AT_A_033&#34;, &#34;duration&#34;: &#34;143 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_api.py::test_dashboard_counters_AT_A_033&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;143 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_ui_selenium.py::test_register_and_nav_AT_UI_001&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_register_and_nav_AT_UI_001&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_register_and_nav_AT_UI_001&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /favicon.ico HTTP/1.1&amp;quot; 404 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n&#34;}], &#34;test 06/test_ui_selenium.py::test_create_task_end_to_end_AT_UI_004&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_create_task_end_to_end_AT_UI_004&#34;, &#34;duration&#34;: &#34;463 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_create_task_end_to_end_AT_UI_004&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;463 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_status_filter_autosubmits_and_persists_AT_UI_006&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_status_filter_autosubmits_and_persists_AT_UI_006&#34;, &#34;duration&#34;: &#34;655 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_status_filter_autosubmits_and_persists_AT_UI_006&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;655 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:28] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /tasks/3/toggle HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /?category=&amp;amp;status=open&amp;amp;q= HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_delete_confirm_cancel_then_ok_AT_UI_007&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_delete_confirm_cancel_then_ok_AT_UI_007&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_delete_confirm_cancel_then_ok_AT_UI_007&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:29] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;POST /tasks/4/delete HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_logout_and_protected_pages_AT_UI_009&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_logout_and_protected_pages_AT_UI_009&#34;, &#34;duration&#34;: &#34;367 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_logout_and_protected_pages_AT_UI_009&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;367 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /logout HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /login HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /dashboard HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /login HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:30] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_back_after_logout_does_not_show_tasks_AT_UI_011[0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_back_after_logout_does_not_show_tasks_AT_UI_011[0]&#34;, &#34;duration&#34;: &#34;464 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_back_after_logout_does_not_show_tasks_AT_UI_011[0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;464 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;driver = &amp;lt;selenium.webdriver.chrome.webdriver.WebDriver (session=&amp;quot;10c715ad04e76228a8d2fb8463f58c53&amp;quot;)&amp;gt;, live_server = &amp;#x27;http://127.0.0.1:61364&amp;#x27;, logged_in = &amp;#x27;ui_54a04958&amp;#x27;, dummy = 0\n\n    @REG\n    @cov(BB[&amp;quot;logout_back&amp;quot;])\n    @pytest.mark.parametrize(&amp;quot;dummy&amp;quot;, [pytest.param(0, marks=defect_marks(\n        &amp;quot;DEF-026&amp;quot;, &amp;quot;after logout, browser Back shows the cached task list (no Cache-Control: no-store) [found in Week 6]&amp;quot;))])\n    def test_back_after_logout_does_not_show_tasks_AT_UI_011(driver, live_server, logged_in, dummy):\n        create_task(driver, live_server, &amp;quot;private cached task&amp;quot;)\n        driver.find_element(By.LINK_TEXT, &amp;quot;Log out&amp;quot;).click()\n        WebDriverWait(driver, 5).until(EC.title_contains(&amp;quot;Log in&amp;quot;))\n        driver.back()\n&amp;gt;       assert &amp;quot;private cached task&amp;quot; not in driver.page_source\nE       assert &amp;#x27;private cached task&amp;#x27; not in &amp;#x27;&amp;lt;html lang=...body&amp;gt;&amp;lt;/html&amp;gt;&amp;#x27;\nE         \nE         &amp;#x27;private cached task&amp;#x27; is contained here:\nE           &amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;&amp;lt;head&amp;gt;\nE               &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\nE               &amp;lt;title&amp;gt;Tasks \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\nE               &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\nE           &amp;lt;/head&amp;gt;...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_ui_selenium.py:209: AssertionError\n\n------------------------------ Captured log setup ------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /logout HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /login HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/login-False-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/login-False-False]&#34;, &#34;duration&#34;: &#34;206 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/login-False-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;206 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;driver = &amp;lt;selenium.webdriver.chrome.webdriver.WebDriver (session=&amp;quot;10c715ad04e76228a8d2fb8463f58c53&amp;quot;)&amp;gt;, live_server = &amp;#x27;http://127.0.0.1:61364&amp;#x27;, page = &amp;#x27;/login&amp;#x27;, needs_login = False, seed_task = False\nrequest = &amp;lt;FixtureRequest for &amp;lt;Function test_axe_wcag2_no_serious_violations_AT_UI_010[/login-False-False]&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;axe&amp;quot;])\n    @pytest.mark.parametrize(&amp;quot;page, needs_login, seed_task&amp;quot;, [\n        pytest.param(&amp;quot;/login&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Login&amp;quot;)),\n        pytest.param(&amp;quot;/register&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Register&amp;quot;)),\n        pytest.param(&amp;quot;/&amp;quot;, True, True, marks=[cov(ACC[&amp;quot;filter_names&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-016&amp;quot;, &amp;quot;axe &amp;#x27;select-name&amp;#x27; violations on the task list&amp;quot;)),\n        pytest.param(&amp;quot;/tasks/new&amp;quot;, True, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; + &amp;#x27;select-name&amp;#x27; violations on New Task&amp;quot;)),\n        pytest.param(&amp;quot;/dashboard&amp;quot;, True, False),\n    ])\n    def test_axe_wcag2_no_serious_violations_AT_UI_010(driver, live_server, page, needs_login, seed_task, request):\n        driver.delete_all_cookies()\n        if needs_login:\n            request.getfixturevalue(&amp;quot;logged_in&amp;quot;)\n            if seed_task:\n                create_task(driver, live_server, &amp;quot;axe sample task&amp;quot;, category=&amp;quot;Work&amp;quot;, due=day(1))\n        driver.get(live_server + page)\n        bad = [v for v in axe_violations(driver) if v[1] in (&amp;quot;critical&amp;quot;, &amp;quot;serious&amp;quot;)]\n        print(f&amp;quot;axe violations on {page}: {bad}&amp;quot;)\n&amp;gt;       assert bad == []\nE       AssertionError: assert [(&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)] == []\nE         \nE         Left contains one more item: (&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     (...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_ui_selenium.py:247: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\naxe violations on /login: [(&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)]\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /login HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/register-False-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/register-False-False]&#34;, &#34;duration&#34;: &#34;103 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/register-False-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;103 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;driver = &amp;lt;selenium.webdriver.chrome.webdriver.WebDriver (session=&amp;quot;10c715ad04e76228a8d2fb8463f58c53&amp;quot;)&amp;gt;, live_server = &amp;#x27;http://127.0.0.1:61364&amp;#x27;, page = &amp;#x27;/register&amp;#x27;, needs_login = False, seed_task = False\nrequest = &amp;lt;FixtureRequest for &amp;lt;Function test_axe_wcag2_no_serious_violations_AT_UI_010[/register-False-False]&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;axe&amp;quot;])\n    @pytest.mark.parametrize(&amp;quot;page, needs_login, seed_task&amp;quot;, [\n        pytest.param(&amp;quot;/login&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Login&amp;quot;)),\n        pytest.param(&amp;quot;/register&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Register&amp;quot;)),\n        pytest.param(&amp;quot;/&amp;quot;, True, True, marks=[cov(ACC[&amp;quot;filter_names&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-016&amp;quot;, &amp;quot;axe &amp;#x27;select-name&amp;#x27; violations on the task list&amp;quot;)),\n        pytest.param(&amp;quot;/tasks/new&amp;quot;, True, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; + &amp;#x27;select-name&amp;#x27; violations on New Task&amp;quot;)),\n        pytest.param(&amp;quot;/dashboard&amp;quot;, True, False),\n    ])\n    def test_axe_wcag2_no_serious_violations_AT_UI_010(driver, live_server, page, needs_login, seed_task, request):\n        driver.delete_all_cookies()\n        if needs_login:\n            request.getfixturevalue(&amp;quot;logged_in&amp;quot;)\n            if seed_task:\n                create_task(driver, live_server, &amp;quot;axe sample task&amp;quot;, category=&amp;quot;Work&amp;quot;, due=day(1))\n        driver.get(live_server + page)\n        bad = [v for v in axe_violations(driver) if v[1] in (&amp;quot;critical&amp;quot;, &amp;quot;serious&amp;quot;)]\n        print(f&amp;quot;axe violations on {page}: {bad}&amp;quot;)\n&amp;gt;       assert bad == []\nE       AssertionError: assert [(&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)] == []\nE         \nE         Left contains one more item: (&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     (...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_ui_selenium.py:247: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\naxe violations on /register: [(&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)]\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/-True-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/-True-True]&#34;, &#34;duration&#34;: &#34;528 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/-True-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;528 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;driver = &amp;lt;selenium.webdriver.chrome.webdriver.WebDriver (session=&amp;quot;10c715ad04e76228a8d2fb8463f58c53&amp;quot;)&amp;gt;, live_server = &amp;#x27;http://127.0.0.1:61364&amp;#x27;, page = &amp;#x27;/&amp;#x27;, needs_login = True, seed_task = True\nrequest = &amp;lt;FixtureRequest for &amp;lt;Function test_axe_wcag2_no_serious_violations_AT_UI_010[/-True-True]&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;axe&amp;quot;])\n    @pytest.mark.parametrize(&amp;quot;page, needs_login, seed_task&amp;quot;, [\n        pytest.param(&amp;quot;/login&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Login&amp;quot;)),\n        pytest.param(&amp;quot;/register&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Register&amp;quot;)),\n        pytest.param(&amp;quot;/&amp;quot;, True, True, marks=[cov(ACC[&amp;quot;filter_names&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-016&amp;quot;, &amp;quot;axe &amp;#x27;select-name&amp;#x27; violations on the task list&amp;quot;)),\n        pytest.param(&amp;quot;/tasks/new&amp;quot;, True, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; + &amp;#x27;select-name&amp;#x27; violations on New Task&amp;quot;)),\n        pytest.param(&amp;quot;/dashboard&amp;quot;, True, False),\n    ])\n    def test_axe_wcag2_no_serious_violations_AT_UI_010(driver, live_server, page, needs_login, seed_task, request):\n        driver.delete_all_cookies()\n        if needs_login:\n            request.getfixturevalue(&amp;quot;logged_in&amp;quot;)\n            if seed_task:\n                create_task(driver, live_server, &amp;quot;axe sample task&amp;quot;, category=&amp;quot;Work&amp;quot;, due=day(1))\n        driver.get(live_server + page)\n        bad = [v for v in axe_violations(driver) if v[1] in (&amp;quot;critical&amp;quot;, &amp;quot;serious&amp;quot;)]\n        print(f&amp;quot;axe violations on {page}: {bad}&amp;quot;)\n&amp;gt;       assert bad == []\nE       AssertionError: assert [(&amp;#x27;select-nam...critical&amp;#x27;, 2)] == []\nE         \nE         Left contains one more item: (&amp;#x27;select-name&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     (...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_ui_selenium.py:247: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\naxe violations on /: [(&amp;#x27;select-name&amp;#x27;, &amp;#x27;critical&amp;#x27;, 2)]\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:31] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;POST /tasks/new HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/tasks/new-True-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/tasks/new-True-False]&#34;, &#34;duration&#34;: &#34;362 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/tasks/new-True-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;362 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;driver = &amp;lt;selenium.webdriver.chrome.webdriver.WebDriver (session=&amp;quot;10c715ad04e76228a8d2fb8463f58c53&amp;quot;)&amp;gt;, live_server = &amp;#x27;http://127.0.0.1:61364&amp;#x27;, page = &amp;#x27;/tasks/new&amp;#x27;, needs_login = True, seed_task = False\nrequest = &amp;lt;FixtureRequest for &amp;lt;Function test_axe_wcag2_no_serious_violations_AT_UI_010[/tasks/new-True-False]&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;axe&amp;quot;])\n    @pytest.mark.parametrize(&amp;quot;page, needs_login, seed_task&amp;quot;, [\n        pytest.param(&amp;quot;/login&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Login&amp;quot;)),\n        pytest.param(&amp;quot;/register&amp;quot;, False, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; violations on Register&amp;quot;)),\n        pytest.param(&amp;quot;/&amp;quot;, True, True, marks=[cov(ACC[&amp;quot;filter_names&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-016&amp;quot;, &amp;quot;axe &amp;#x27;select-name&amp;#x27; violations on the task list&amp;quot;)),\n        pytest.param(&amp;quot;/tasks/new&amp;quot;, True, False, marks=[cov(ACC[&amp;quot;labels&amp;quot;])] + defect_marks(\n            &amp;quot;DEF-010&amp;quot;, &amp;quot;axe &amp;#x27;label&amp;#x27; + &amp;#x27;select-name&amp;#x27; violations on New Task&amp;quot;)),\n        pytest.param(&amp;quot;/dashboard&amp;quot;, True, False),\n    ])\n    def test_axe_wcag2_no_serious_violations_AT_UI_010(driver, live_server, page, needs_login, seed_task, request):\n        driver.delete_all_cookies()\n        if needs_login:\n            request.getfixturevalue(&amp;quot;logged_in&amp;quot;)\n            if seed_task:\n                create_task(driver, live_server, &amp;quot;axe sample task&amp;quot;, category=&amp;quot;Work&amp;quot;, due=day(1))\n        driver.get(live_server + page)\n        bad = [v for v in axe_violations(driver) if v[1] in (&amp;quot;critical&amp;quot;, &amp;quot;serious&amp;quot;)]\n        print(f&amp;quot;axe violations on {page}: {bad}&amp;quot;)\n&amp;gt;       assert bad == []\nE       AssertionError: assert [(&amp;#x27;label&amp;#x27;, &amp;#x27;c...critical&amp;#x27;, 1)] == []\nE         \nE         Left contains 2 more items, first extra item: (&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 3)\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     (...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_ui_selenium.py:247: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\naxe violations on /tasks/new: [(&amp;#x27;label&amp;#x27;, &amp;#x27;critical&amp;#x27;, 3), (&amp;#x27;select-name&amp;#x27;, &amp;#x27;critical&amp;#x27;, 1)]\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /tasks/new HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/dashboard-True-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/dashboard-True-False]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_ui_selenium.py::test_axe_wcag2_no_serious_violations_AT_UI_010[/dashboard-True-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\naxe violations on /dashboard: []\n\n------------------------------ Captured log call -------------------------------\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /register HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;POST /register HTTP/1.1&amp;quot; 302 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET / HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:32] &amp;quot;GET /dashboard HTTP/1.1&amp;quot; 200 -\nINFO     werkzeug:_internal.py:97 127.0.0.1 - - [29/Nov/2026 22:04:33] &amp;quot;GET /static/style.css HTTP/1.1&amp;quot; 304 -\n\n&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-001-None-No due date]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-001-None-No due date]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-001-None-No due date]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-002--No due date]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-002--No due date]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-002--No due date]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-003-2026-11-22-Overdue]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-003-2026-11-22-Overdue]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-003-2026-11-22-Overdue]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-004-2026-11-23-Overdue]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-004-2026-11-23-Overdue]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-004-2026-11-23-Overdue]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-006-2026-11-25-Due Soon]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-006-2026-11-25-Due Soon]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-006-2026-11-25-Due Soon]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-007-2026-11-26-Due Soon]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-007-2026-11-26-Due Soon]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-007-2026-11-26-Due Soon]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-008-2026-11-27-Upcoming]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-008-2026-11-27-Upcoming]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-008-2026-11-27-Upcoming]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-009-2027-11-24-Upcoming]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-009-2027-11-24-Upcoming]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_compute_urgency_partitions[AT-U-009-2027-11-24-Upcoming]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_due_today_is_labelled_due_today_AT_U_005&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_due_today_is_labelled_due_today_AT_U_005&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_due_today_is_labelled_due_today_AT_U_005&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;@REG\n    @cov(&amp;quot;TC-WB-004&amp;quot;, BB[&amp;quot;urgency_today&amp;quot;], GUI[&amp;quot;data_display&amp;quot;])\n    @known_defect(&amp;quot;DEF-002&amp;quot;, &amp;quot;due date == today is labelled &amp;#x27;Overdue&amp;#x27;; no &amp;#x27;Due Today&amp;#x27; path exists&amp;quot;)\n    def test_due_today_is_labelled_due_today_AT_U_005():\n        # Exact label, not just &amp;quot;not Overdue&amp;quot;: changing &amp;lt;= to &amp;lt; alone would give &amp;quot;Due Soon&amp;quot; (Week 2, Finding 2)\n&amp;gt;       assert compute_urgency(d(0), today=TODAY) == &amp;quot;Due Today&amp;quot;\nE       AssertionError: assert &amp;#x27;Overdue&amp;#x27; == &amp;#x27;Due Today&amp;#x27;\nE         \nE         - Due Today\nE         + Overdue\n\ntest 06\\test_unit_helpers.py:64: AssertionError\n&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-012--False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-012--False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-012--False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-013-abc1234-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-013-abc1234-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-013-abc1234-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-015-abcd12345-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-015-abcd12345-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-015-abcd12345-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-016-akusukaayam-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-016-akusukaayam-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-016-akusukaayam-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-017-None-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-017-None-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-017-None-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-018-12345678-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-018-12345678-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_is_valid_password[AT-U-018-12345678-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_password_of_exactly_8_chars_is_valid_AT_U_014&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_password_of_exactly_8_chars_is_valid_AT_U_014&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_password_of_exactly_8_chars_is_valid_AT_U_014&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;@REG\n    @pytest.mark.smoke\n    @cov(&amp;quot;TC-WB-013&amp;quot;)\n    @known_defect(&amp;quot;DEF-006&amp;quot;, &amp;quot;an 8-character password is rejected (len &amp;gt; 8 instead of &amp;gt;= 8)&amp;quot;)\n    def test_password_of_exactly_8_chars_is_valid_AT_U_014():\n&amp;gt;       assert is_valid_password(&amp;quot;abcd1234&amp;quot;) is True\nE       AssertionError: assert False is True\nE        +  where False = is_valid_password(&amp;#x27;abcd1234&amp;#x27;)\n\ntest 06\\test_unit_helpers.py:103: AssertionError\n&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-027-None-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-027-None-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-027-None-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-036--False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-036--False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-036--False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-028-2026-11-24 11:00:00-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-028-2026-11-24 11:00:00-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-028-2026-11-24 11:00:00-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-029-2026-11-17 13:00:00-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-029-2026-11-17 13:00:00-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-029-2026-11-17 13:00:00-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-030-2026-11-17 12:00:00-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-030-2026-11-17 12:00:00-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-030-2026-11-17 12:00:00-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;auto_id = &amp;#x27;AT-U-030&amp;#x27;, completed_at = &amp;#x27;2026-11-17 12:00:00&amp;#x27;, expected = True\n\n    @REG\n    @pytest.mark.parametrize(&amp;quot;auto_id, completed_at, expected&amp;quot;, [\n        p(&amp;quot;AT-U-027&amp;quot;, None, False, covers=(&amp;quot;TC-WB-025&amp;quot;,)),\n        p(&amp;quot;AT-U-036&amp;quot;, &amp;quot;&amp;quot;, False, covers=(&amp;quot;TC-WB-026&amp;quot;,)),\n        p(&amp;quot;AT-U-028&amp;quot;, ago(hours=1), True, covers=(&amp;quot;TC-WB-027&amp;quot;,)),\n        p(&amp;quot;AT-U-029&amp;quot;, ago(days=6, hours=23), True, covers=(&amp;quot;TC-WB-028&amp;quot;,)),\n        p(&amp;quot;AT-U-030&amp;quot;, &amp;quot;2026-11-17 12:00:00&amp;quot;, True, covers=(&amp;quot;TC-WB-029&amp;quot;,), marks=defect_marks(\n            &amp;quot;DEF-007&amp;quot;, &amp;quot;completion exactly 7 days ago is excluded (age.days &amp;lt; n; spec says inclusive)&amp;quot;)),\n        p(&amp;quot;AT-U-031&amp;quot;, ago(days=7, hours=1), False, covers=(&amp;quot;TC-WB-030&amp;quot;,)),\n        p(&amp;quot;AT-U-037&amp;quot;, ago(days=8), False, covers=(&amp;quot;TC-WB-031&amp;quot;,)),\n        p(&amp;quot;AT-U-032&amp;quot;, (NOW + timedelta(hours=1)).strftime(&amp;quot;%Y-%m-%d %H:%M:%S&amp;quot;), False, covers=(&amp;quot;TC-WB-032&amp;quot;,)),\n        p(&amp;quot;AT-U-034&amp;quot;, ago(seconds=0), True, covers=(&amp;quot;TC-WB-033&amp;quot;,), marks=defect_marks(\n            &amp;quot;DEF-008&amp;quot;, &amp;quot;completion in the same second is excluded (total_seconds() &amp;gt; 0)&amp;quot;)),\n    ])\n    def test_completed_in_last_7_days(auto_id, completed_at, expected):\n&amp;gt;       assert completed_in_last_n_days(completed_at, n=7, now=NOW) is expected\nE       AssertionError: assert False is True\nE        +  where False = completed_in_last_n_days(&amp;#x27;2026-11-17 12:00:00&amp;#x27;, n=7, now=datetime.datetime(2026, 11, 24, 12, 0))\n\ntest 06\\test_unit_helpers.py:150: AssertionError\n&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-031-2026-11-17 11:00:00-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-031-2026-11-17 11:00:00-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-031-2026-11-17 11:00:00-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-037-2026-11-16 12:00:00-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-037-2026-11-16 12:00:00-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-037-2026-11-16 12:00:00-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-032-2026-11-24 13:00:00-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-032-2026-11-24 13:00:00-False]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-032-2026-11-24 13:00:00-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-034-2026-11-24 12:00:00-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-034-2026-11-24 12:00:00-True]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_unit_helpers.py::test_completed_in_last_7_days[AT-U-034-2026-11-24 12:00:00-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;auto_id = &amp;#x27;AT-U-034&amp;#x27;, completed_at = &amp;#x27;2026-11-24 12:00:00&amp;#x27;, expected = True\n\n    @REG\n    @pytest.mark.parametrize(&amp;quot;auto_id, completed_at, expected&amp;quot;, [\n        p(&amp;quot;AT-U-027&amp;quot;, None, False, covers=(&amp;quot;TC-WB-025&amp;quot;,)),\n        p(&amp;quot;AT-U-036&amp;quot;, &amp;quot;&amp;quot;, False, covers=(&amp;quot;TC-WB-026&amp;quot;,)),\n        p(&amp;quot;AT-U-028&amp;quot;, ago(hours=1), True, covers=(&amp;quot;TC-WB-027&amp;quot;,)),\n        p(&amp;quot;AT-U-029&amp;quot;, ago(days=6, hours=23), True, covers=(&amp;quot;TC-WB-028&amp;quot;,)),\n        p(&amp;quot;AT-U-030&amp;quot;, &amp;quot;2026-11-17 12:00:00&amp;quot;, True, covers=(&amp;quot;TC-WB-029&amp;quot;,), marks=defect_marks(\n            &amp;quot;DEF-007&amp;quot;, &amp;quot;completion exactly 7 days ago is excluded (age.days &amp;lt; n; spec says inclusive)&amp;quot;)),\n        p(&amp;quot;AT-U-031&amp;quot;, ago(days=7, hours=1), False, covers=(&amp;quot;TC-WB-030&amp;quot;,)),\n        p(&amp;quot;AT-U-037&amp;quot;, ago(days=8), False, covers=(&amp;quot;TC-WB-031&amp;quot;,)),\n        p(&amp;quot;AT-U-032&amp;quot;, (NOW + timedelta(hours=1)).strftime(&amp;quot;%Y-%m-%d %H:%M:%S&amp;quot;), False, covers=(&amp;quot;TC-WB-032&amp;quot;,)),\n        p(&amp;quot;AT-U-034&amp;quot;, ago(seconds=0), True, covers=(&amp;quot;TC-WB-033&amp;quot;,), marks=defect_marks(\n            &amp;quot;DEF-008&amp;quot;, &amp;quot;completion in the same second is excluded (total_seconds() &amp;gt; 0)&amp;quot;)),\n    ])\n    def test_completed_in_last_7_days(auto_id, completed_at, expected):\n&amp;gt;       assert completed_in_last_n_days(completed_at, n=7, now=NOW) is expected\nE       AssertionError: assert False is True\nE        +  where False = completed_in_last_n_days(&amp;#x27;2026-11-24 12:00:00&amp;#x27;, n=7, now=datetime.datetime(2026, 11, 24, 12, 0))\n\ntest 06\\test_unit_helpers.py:150: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/dashboard]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/dashboard]&#34;, &#34;duration&#34;: &#34;11 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/dashboard]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;11 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/new]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/new]&#34;, &#34;duration&#34;: &#34;11 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/new]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;11 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/1/edit]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/1/edit]&#34;, &#34;duration&#34;: &#34;11 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_protected_pages_redirect_to_login_AT_W_001[/tasks/1/edit]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;11 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_register_form_logs_user_in_AT_W_002&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_register_form_logs_user_in_AT_W_002&#34;, &#34;duration&#34;: &#34;133 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_register_form_logs_user_in_AT_W_002&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;133 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_register_error_keeps_username_AT_W_005&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_register_error_keeps_username_AT_W_005&#34;, &#34;duration&#34;: &#34;10 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_register_error_keeps_username_AT_W_005&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;10 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-USA-001&amp;quot;)\n    @known_defect(&amp;quot;DEF-013&amp;quot;, &amp;quot;register form clears the username after a validation error&amp;quot;)\n    def test_register_error_keeps_username_AT_W_005(client):\n        html = text(client.post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;okuser&amp;quot;, &amp;quot;password&amp;quot;: &amp;quot;short&amp;quot;}))\n&amp;gt;       assert &amp;#x27;value=&amp;quot;okuser&amp;quot;&amp;#x27; in html\nE       assert &amp;#x27;value=&amp;quot;okuser&amp;quot;&amp;#x27; in &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;Register \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/login&amp;quot;&amp;gt;PyTodo Pro&amp;lt;/a&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;auth-card&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;Create an account&amp;lt;/h1&amp;gt;\\n    &amp;lt;p class=&amp;quot;error&amp;quot;&amp;gt;Password must be at least 8 characters.&amp;lt;/p&amp;gt;\\n    &amp;lt;form method=&amp;quot;post&amp;quot;&amp;gt;\\n        &amp;lt;label&amp;gt;Username &amp;lt;span class=&amp;quot;hint&amp;quot;&amp;gt;(3-20 chars, letters/numbers/underscore)&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;username&amp;quot; required&amp;gt;\\n        &amp;lt;label&amp;gt;Password &amp;lt;span class=&amp;quot;hint&amp;quot;&amp;gt;(min 8 characters)&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;password&amp;quot; name=&amp;quot;password&amp;quot; required&amp;gt;\\n        &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;Register&amp;lt;/button&amp;gt;\\n    &amp;lt;/form&amp;gt;\\n    &amp;lt;p class=&amp;quot;muted&amp;quot;&amp;gt;Already have an account? &amp;lt;a href=&amp;quot;/login&amp;quot;&amp;gt;Log in&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;\n\ntest 06\\test_web.py:71: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_login_decision_table_AT_W_007&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_login_decision_table_AT_W_007&#34;, &#34;duration&#34;: &#34;348 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_login_decision_table_AT_W_007&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;348 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_logout_then_protected_pages_redirect_AT_W_008&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_logout_then_protected_pages_redirect_AT_W_008&#34;, &#34;duration&#34;: &#34;133 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_logout_then_protected_pages_redirect_AT_W_008&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;133 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_second_account_same_browser_session_AT_W_009&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_second_account_same_browser_session_AT_W_009&#34;, &#34;duration&#34;: &#34;261 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_second_account_same_browser_session_AT_W_009&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;261 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_web_duplicate_registration_rejected_AT_W_031&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_web_duplicate_registration_rejected_AT_W_031&#34;, &#34;duration&#34;: &#34;241 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_web_duplicate_registration_rejected_AT_W_031&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;241 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;make_client = &amp;lt;bound method Flask.test_client of &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(BB[&amp;quot;register_dup&amp;quot;], &amp;quot;TC-WB-041&amp;quot;)\n    @known_defect(&amp;quot;DEF-003&amp;quot;, &amp;quot;re-registering an existing username through the web form is accepted&amp;quot;)\n    def test_web_duplicate_registration_rejected_AT_W_031(make_client):\n        make_client().post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;ayamgoreng&amp;quot;, &amp;quot;password&amp;quot;: &amp;quot;akusukaayam&amp;quot;})\n        r = make_client().post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;ayamgoreng&amp;quot;, &amp;quot;password&amp;quot;: &amp;quot;akusukaayam&amp;quot;})\n&amp;gt;       assert r.status_code == 200   # stays on the form with an error instead of redirecting\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       assert 302 == 200\nE        +  where 302 = &amp;lt;WrapperTestResponse streamed [302 FOUND]&amp;gt;.status_code\n\ntest 06\\test_web.py:123: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_register_with_8_char_password_AT_W_010&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_register_with_8_char_password_AT_W_010&#34;, &#34;duration&#34;: &#34;10 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_register_with_8_char_password_AT_W_010&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;10 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(BB[&amp;quot;register_second&amp;quot;], GUI[&amp;quot;messages&amp;quot;])\n    @known_defect(&amp;quot;DEF-006&amp;quot;, &amp;quot;8-character password rejected although the page says &amp;#x27;(min 8 characters)&amp;#x27;&amp;quot;)\n    def test_register_with_8_char_password_AT_W_010(client):\n        r = client.post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;username1&amp;quot;, &amp;quot;password&amp;quot;: &amp;quot;password&amp;quot;})\n&amp;gt;       assert r.status_code == 302\nE       assert 200 == 302\nE        +  where 200 = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.status_code\n\ntest 06\\test_web.py:132: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_create_task_via_form_AT_W_011&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_create_task_via_form_AT_W_011&#34;, &#34;duration&#34;: &#34;137 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_create_task_via_form_AT_W_011&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;137 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_toggle_done_and_reopen_AT_W_012&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_toggle_done_and_reopen_AT_W_012&#34;, &#34;duration&#34;: &#34;145 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_toggle_done_and_reopen_AT_W_012&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;145 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_edit_prefills_and_saves_AT_W_013&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_edit_prefills_and_saves_AT_W_013&#34;, &#34;duration&#34;: &#34;133 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_edit_prefills_and_saves_AT_W_013&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;133 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_delete_task_AT_W_014&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_delete_task_AT_W_014&#34;, &#34;duration&#34;: &#34;132 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_delete_task_AT_W_014&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;132 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_other_user_cannot_edit_toggle_delete_via_web_AT_W_015&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_other_user_cannot_edit_toggle_delete_via_web_AT_W_015&#34;, &#34;duration&#34;: &#34;248 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_other_user_cannot_edit_toggle_delete_via_web_AT_W_015&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;248 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_five_digit_year_does_not_break_pages_AT_W_016&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_five_digit_year_does_not_break_pages_AT_W_016&#34;, &#34;duration&#34;: &#34;132 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_five_digit_year_does_not_break_pages_AT_W_016&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;132 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(BB[&amp;quot;due_5digit&amp;quot;], &amp;quot;TC-WB-043&amp;quot;)\n    @known_defect(&amp;quot;DEF-001&amp;quot;, &amp;quot;5-digit year (19999-06-14) is stored; task list and dashboard then return HTTP 500&amp;quot;)\n    def test_five_digit_year_does_not_break_pages_AT_W_016(web_user):\n        web_user.post(&amp;quot;/tasks/new&amp;quot;, data={&amp;quot;title&amp;quot;: &amp;quot;submit stqa project&amp;quot;, &amp;quot;due_date&amp;quot;: &amp;quot;19999-06-14&amp;quot;})\n&amp;gt;       assert web_user.get(&amp;quot;/&amp;quot;).status_code == 200\nE       AssertionError: assert 500 == 200\nE        +  where 500 = &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt;.status_code\nE        +    where &amp;lt;WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]&amp;gt; = get(&amp;#x27;/&amp;#x27;)\nE        +      where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:202: AssertionError\n\n------------------------------ Captured log call -------------------------------\nERROR    app:app.py:838 Exception on / [GET]\nTraceback (most recent call last):\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 1473, in wsgi_app\n    response = self.full_dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 882, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 880, in full_dispatch_request\n    rv = self.dispatch_request()\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\venv\\Lib\\site-packages\\flask\\app.py&amp;quot;, line 865, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 121, in wrapper\n    return f(*args, **kwargs)\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 216, in index\n    tasks = [row_to_task(r, get_category_name(db, r[&amp;quot;category_id&amp;quot;])) for r in rows]\n             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\app.py&amp;quot;, line 94, in row_to_task\n    &amp;quot;urgency&amp;quot;: compute_urgency(row[&amp;quot;due_date&amp;quot;]) if not row[&amp;quot;done&amp;quot;] else &amp;quot;Done&amp;quot;,\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Users\\wanda\\OneDrive\\Desktop\\pytodo_pro_student\\helpers.py&amp;quot;, line 31, in compute_urgency\n    due = datetime.strptime(due_date_str, &amp;quot;%Y-%m-%d&amp;quot;).date()\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 815, in _strptime_datetime_datetime\n    tt, fraction, gmtoff_fraction = _strptime(data_string, format)\n                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File &amp;quot;C:\\Python314\\Lib\\_strptime.py&amp;quot;, line 555, in _strptime\n    raise ValueError(&amp;quot;time data %r does not match format %r&amp;quot; %\n                     (data_string, format))\nValueError: time data &amp;#x27;19999-06-14&amp;#x27; does not match format &amp;#x27;%Y-%m-%d&amp;#x27;\n\n&#34;}], &#34;test 06/test_web.py::test_filter_decision_table_and_persistence_AT_W_017&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_filter_decision_table_and_persistence_AT_W_017&#34;, &#34;duration&#34;: &#34;157 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_filter_decision_table_and_persistence_AT_W_017&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;157 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_dashboard_page_counters_AT_W_019&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_dashboard_page_counters_AT_W_019&#34;, &#34;duration&#34;: &#34;137 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_dashboard_page_counters_AT_W_019&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;137 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;test 06/test_web.py::test_titles_are_escaped_AT_W_020&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_titles_are_escaped_AT_W_020&#34;, &#34;duration&#34;: &#34;134 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_titles_are_escaped_AT_W_020&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;134 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @pytest.mark.smoke\n    @cov(GUI[&amp;quot;data_display&amp;quot;])\n    @known_defect(&amp;quot;DEF-011&amp;quot;, &amp;quot;task titles are rendered as raw HTML (|safe): markup and scripts execute&amp;quot;)\n    def test_titles_are_escaped_AT_W_020(web_user):\n        web_user.post(&amp;quot;/tasks/new&amp;quot;, data={&amp;quot;title&amp;quot;: &amp;quot;&amp;lt;b&amp;gt;Bold&amp;lt;/b&amp;gt; &amp;lt;i&amp;gt;formatted&amp;lt;/i&amp;gt; title&amp;quot;})\n        html = text(web_user.get(&amp;quot;/&amp;quot;))\n&amp;gt;       assert &amp;quot;&amp;lt;b&amp;gt;Bold&amp;lt;/b&amp;gt;&amp;quot; not in html and &amp;quot;&amp;amp;lt;b&amp;amp;gt;Bold&amp;amp;lt;/b&amp;amp;gt;&amp;quot; in html\nE       assert (&amp;#x27;&amp;lt;b&amp;gt;Bold&amp;lt;/b&amp;gt;&amp;#x27; not in &amp;#x27;&amp;lt;!doctype h...dy&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;\nE         \nE         &amp;#x27;&amp;lt;b&amp;gt;Bold&amp;lt;/b&amp;gt;&amp;#x27; is contained here:\nE           &amp;lt;!doctype html&amp;gt;\nE           &amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\nE           &amp;lt;head&amp;gt;\nE               &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\nE               &amp;lt;title&amp;gt;Tasks \u2014 PyTodo Pro&amp;lt;/title&amp;gt;...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show)\n\ntest 06\\test_web.py:253: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_whitespace_title_rejected_AT_W_021&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_whitespace_title_rejected_AT_W_021&#34;, &#34;duration&#34;: &#34;129 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_whitespace_title_rejected_AT_W_021&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;129 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(GUI[&amp;quot;forms&amp;quot;], GUI[&amp;quot;data_display&amp;quot;])\n    @known_defect(&amp;quot;DEF-012&amp;quot;, &amp;quot;whitespace-only title passes HTML &amp;#x27;required&amp;#x27; and is saved as a blank task&amp;quot;)\n    def test_whitespace_title_rejected_AT_W_021(web_user):\n        web_user.post(&amp;quot;/tasks/new&amp;quot;, data={&amp;quot;title&amp;quot;: &amp;quot;   &amp;quot;})\n&amp;gt;       assert task_titles(text(web_user.get(&amp;quot;/&amp;quot;))) == []\nE       AssertionError: assert [&amp;#x27;&amp;#x27;] == []\nE         \nE         Left contains one more item: &amp;#x27;&amp;#x27;\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     &amp;#x27;&amp;#x27;,\nE         + ]\n\ntest 06\\test_web.py:261: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_empty_state_message_for_new_user_AT_W_022&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_empty_state_message_for_new_user_AT_W_022&#34;, &#34;duration&#34;: &#34;126 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_empty_state_message_for_new_user_AT_W_022&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;126 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-USA-002&amp;quot;)\n    @known_defect(&amp;quot;DEF-017&amp;quot;, &amp;quot;new user with no filters is told &amp;#x27;No tasks match your filters.&amp;#x27;&amp;quot;)\n    def test_empty_state_message_for_new_user_AT_W_022(web_user):\n&amp;gt;       assert &amp;quot;No tasks match your filters.&amp;quot; not in text(web_user.get(&amp;quot;/&amp;quot;))\nE       assert &amp;#x27;No tasks ma...our filters.&amp;#x27; not in &amp;#x27;&amp;lt;!doctype h...dy&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;\nE         \nE         &amp;#x27;No tasks match your filters.&amp;#x27; is contained here:\nE           &amp;lt;!doctype html&amp;gt;\nE           &amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\nE           &amp;lt;head&amp;gt;\nE               &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\nE               &amp;lt;title&amp;gt;Tasks \u2014 PyTodo Pro&amp;lt;/title&amp;gt;...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_web.py:272: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_invalid_edit_url_gives_feedback_AT_W_023&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_invalid_edit_url_gives_feedback_AT_W_023&#34;, &#34;duration&#34;: &#34;135 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_invalid_edit_url_gives_feedback_AT_W_023&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;135 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-USA-004&amp;quot;)\n    @known_defect(&amp;quot;DEF-018&amp;quot;, &amp;quot;invalid edit URL silently redirects to the list with no &amp;#x27;not found&amp;#x27; message&amp;quot;)\n    def test_invalid_edit_url_gives_feedback_AT_W_023(web_user):\n&amp;gt;       assert &amp;quot;not found&amp;quot; in text(web_user.get(&amp;quot;/tasks/999/edit&amp;quot;, follow_redirects=True)).lower()\nE       assert &amp;#x27;not found&amp;#x27; in &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;tasks \u2014 pytodo pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/&amp;quot;&amp;gt;pytodo pro&amp;lt;/a&amp;gt;\\n        \\n        &amp;lt;div class=&amp;quot;nav-links&amp;quot;&amp;gt;\\n            &amp;lt;a href=&amp;quot;/&amp;quot;&amp;gt;tasks&amp;lt;/a&amp;gt;\\n            &amp;lt;a href=&amp;quot;/dashboard&amp;quot;&amp;gt;dashboard&amp;lt;/a&amp;gt;\\n            &amp;lt;span class=&amp;quot;nav-user&amp;quot;&amp;gt;ayamgoreng&amp;lt;/span&amp;gt;\\n            &amp;lt;a href=&amp;quot;/logout&amp;quot;&amp;gt;log out&amp;lt;/a&amp;gt;\\n        &amp;lt;/div&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;page-header&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;my tasks&amp;lt;/h1&amp;gt;\\n    &amp;lt;a class=&amp;quot;btn&amp;quot; href=&amp;quot;/tasks/new&amp;quot;&amp;gt;+ new task&amp;lt;/a&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n&amp;lt;form method=&amp;quot;get&amp;quot; class=&amp;quot;filters&amp;quot;&amp;gt;\\n    &amp;lt;select name=&amp;quot;category&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;all categories&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;personal&amp;quot; &amp;gt;personal&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;study&amp;quot; &amp;gt;study&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;urgent&amp;quot; &amp;gt;urgent&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;work&amp;quot; &amp;gt;work&amp;lt;/option&amp;gt;\\n        \\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;select name=&amp;quot;status&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;all statuses&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;open&amp;quot; &amp;gt;open&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;done&amp;quot; &amp;gt;done&amp;lt;/option&amp;gt;\\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;search title...&amp;quot; value=&amp;quot;&amp;quot;&amp;gt;\\n    &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;filter&amp;lt;/button&amp;gt;\\n&amp;lt;/form&amp;gt;\\n\\n&amp;lt;table class=&amp;quot;task-table&amp;quot;&amp;gt;\\n    &amp;lt;thead&amp;gt;\\n        &amp;lt;tr&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;title&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;category&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;due date&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;urgency&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n        &amp;lt;/tr&amp;gt;\\n    &amp;lt;/thead&amp;gt;\\n    &amp;lt;tbody&amp;gt;\\n        \\n        &amp;lt;tr&amp;gt;&amp;lt;td colspan=&amp;quot;6&amp;quot; class=&amp;quot;empty&amp;quot;&amp;gt;no tasks match your filters.&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;\\n        \\n    &amp;lt;/tbody&amp;gt;\\n&amp;lt;/table&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;\nE        +  where &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;tasks \u2014 pytodo pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/&amp;quot;&amp;gt;pytodo pro&amp;lt;/a&amp;gt;\\n        \\n        &amp;lt;div class=&amp;quot;nav-links&amp;quot;&amp;gt;\\n            &amp;lt;a href=&amp;quot;/&amp;quot;&amp;gt;tasks&amp;lt;/a&amp;gt;\\n            &amp;lt;a href=&amp;quot;/dashboard&amp;quot;&amp;gt;dashboard&amp;lt;/a&amp;gt;\\n            &amp;lt;span class=&amp;quot;nav-user&amp;quot;&amp;gt;ayamgoreng&amp;lt;/span&amp;gt;\\n            &amp;lt;a href=&amp;quot;/logout&amp;quot;&amp;gt;log out&amp;lt;/a&amp;gt;\\n        &amp;lt;/div&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;page-header&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;my tasks&amp;lt;/h1&amp;gt;\\n    &amp;lt;a class=&amp;quot;btn&amp;quot; href=&amp;quot;/tasks/new&amp;quot;&amp;gt;+ new task&amp;lt;/a&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n&amp;lt;form method=&amp;quot;get&amp;quot; class=&amp;quot;filters&amp;quot;&amp;gt;\\n    &amp;lt;select name=&amp;quot;category&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;all categories&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;personal&amp;quot; &amp;gt;personal&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;study&amp;quot; &amp;gt;study&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;urgent&amp;quot; &amp;gt;urgent&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;work&amp;quot; &amp;gt;work&amp;lt;/option&amp;gt;\\n        \\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;select name=&amp;quot;status&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;all statuses&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;open&amp;quot; &amp;gt;open&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;done&amp;quot; &amp;gt;done&amp;lt;/option&amp;gt;\\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;search title...&amp;quot; value=&amp;quot;&amp;quot;&amp;gt;\\n    &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;filter&amp;lt;/button&amp;gt;\\n&amp;lt;/form&amp;gt;\\n\\n&amp;lt;table class=&amp;quot;task-table&amp;quot;&amp;gt;\\n    &amp;lt;thead&amp;gt;\\n        &amp;lt;tr&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;title&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;category&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;due date&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;urgency&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n        &amp;lt;/tr&amp;gt;\\n    &amp;lt;/thead&amp;gt;\\n    &amp;lt;tbody&amp;gt;\\n        \\n        &amp;lt;tr&amp;gt;&amp;lt;td colspan=&amp;quot;6&amp;quot; class=&amp;quot;empty&amp;quot;&amp;gt;no tasks match your filters.&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;\\n        \\n    &amp;lt;/tbody&amp;gt;\\n&amp;lt;/table&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27; = &amp;lt;built-in method lower of str object at 0x00000244221194C0&amp;gt;()\nE        +    where &amp;lt;built-in method lower of str object at 0x00000244221194C0&amp;gt; = &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;Tasks \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/&amp;quot;&amp;gt;PyTodo Pro&amp;lt;/a&amp;gt;\\n        \\n        &amp;lt;div class=&amp;quot;nav-links&amp;quot;&amp;gt;\\n            &amp;lt;a href=&amp;quot;/&amp;quot;&amp;gt;Tasks&amp;lt;/a&amp;gt;\\n            &amp;lt;a href=&amp;quot;/dashboard&amp;quot;&amp;gt;Dashboard&amp;lt;/a&amp;gt;\\n            &amp;lt;span class=&amp;quot;nav-user&amp;quot;&amp;gt;ayamgoreng&amp;lt;/span&amp;gt;\\n            &amp;lt;a href=&amp;quot;/logout&amp;quot;&amp;gt;Log out&amp;lt;/a&amp;gt;\\n        &amp;lt;/div&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;page-header&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;My Tasks&amp;lt;/h1&amp;gt;\\n    &amp;lt;a class=&amp;quot;btn&amp;quot; href=&amp;quot;/tasks/new&amp;quot;&amp;gt;+ New Task&amp;lt;/a&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n&amp;lt;form method=&amp;quot;get&amp;quot; class=&amp;quot;filters&amp;quot;&amp;gt;\\n    &amp;lt;select name=&amp;quot;category&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;All categories&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Personal&amp;quot; &amp;gt;Personal&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Study&amp;quot; &amp;gt;Study&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Urgent&amp;quot; &amp;gt;Urgent&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Work&amp;quot; &amp;gt;Work&amp;lt;/option&amp;gt;\\n        \\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;select name=&amp;quot;status&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;All statuses&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;open&amp;quot; &amp;gt;Open&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;done&amp;quot; &amp;gt;Done&amp;lt;/option&amp;gt;\\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;Search title...&amp;quot; value=&amp;quot;&amp;quot;&amp;gt;\\n    &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;Filter&amp;lt;/button&amp;gt;\\n&amp;lt;/form&amp;gt;\\n\\n&amp;lt;table class=&amp;quot;task-table&amp;quot;&amp;gt;\\n    &amp;lt;thead&amp;gt;\\n        &amp;lt;tr&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Title&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Category&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Due Date&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Urgency&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n        &amp;lt;/tr&amp;gt;\\n    &amp;lt;/thead&amp;gt;\\n    &amp;lt;tbody&amp;gt;\\n        \\n        &amp;lt;tr&amp;gt;&amp;lt;td colspan=&amp;quot;6&amp;quot; class=&amp;quot;empty&amp;quot;&amp;gt;No tasks match your filters.&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;\\n        \\n    &amp;lt;/tbody&amp;gt;\\n&amp;lt;/table&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;.lower\nE        +      where &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;Tasks \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/&amp;quot;&amp;gt;PyTodo Pro&amp;lt;/a&amp;gt;\\n        \\n        &amp;lt;div class=&amp;quot;nav-links&amp;quot;&amp;gt;\\n            &amp;lt;a href=&amp;quot;/&amp;quot;&amp;gt;Tasks&amp;lt;/a&amp;gt;\\n            &amp;lt;a href=&amp;quot;/dashboard&amp;quot;&amp;gt;Dashboard&amp;lt;/a&amp;gt;\\n            &amp;lt;span class=&amp;quot;nav-user&amp;quot;&amp;gt;ayamgoreng&amp;lt;/span&amp;gt;\\n            &amp;lt;a href=&amp;quot;/logout&amp;quot;&amp;gt;Log out&amp;lt;/a&amp;gt;\\n        &amp;lt;/div&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;page-header&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;My Tasks&amp;lt;/h1&amp;gt;\\n    &amp;lt;a class=&amp;quot;btn&amp;quot; href=&amp;quot;/tasks/new&amp;quot;&amp;gt;+ New Task&amp;lt;/a&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n&amp;lt;form method=&amp;quot;get&amp;quot; class=&amp;quot;filters&amp;quot;&amp;gt;\\n    &amp;lt;select name=&amp;quot;category&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;All categories&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Personal&amp;quot; &amp;gt;Personal&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Study&amp;quot; &amp;gt;Study&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Urgent&amp;quot; &amp;gt;Urgent&amp;lt;/option&amp;gt;\\n        \\n        &amp;lt;option value=&amp;quot;Work&amp;quot; &amp;gt;Work&amp;lt;/option&amp;gt;\\n        \\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;select name=&amp;quot;status&amp;quot; onchange=&amp;quot;this.form.submit()&amp;quot;&amp;gt;\\n        &amp;lt;option value=&amp;quot;&amp;quot;&amp;gt;All statuses&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;open&amp;quot; &amp;gt;Open&amp;lt;/option&amp;gt;\\n        &amp;lt;option value=&amp;quot;done&amp;quot; &amp;gt;Done&amp;lt;/option&amp;gt;\\n    &amp;lt;/select&amp;gt;\\n    &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;q&amp;quot; placeholder=&amp;quot;Search title...&amp;quot; value=&amp;quot;&amp;quot;&amp;gt;\\n    &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;Filter&amp;lt;/button&amp;gt;\\n&amp;lt;/form&amp;gt;\\n\\n&amp;lt;table class=&amp;quot;task-table&amp;quot;&amp;gt;\\n    &amp;lt;thead&amp;gt;\\n        &amp;lt;tr&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Title&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Category&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Due Date&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;Urgency&amp;lt;/th&amp;gt;\\n            &amp;lt;th&amp;gt;&amp;lt;/th&amp;gt;\\n        &amp;lt;/tr&amp;gt;\\n    &amp;lt;/thead&amp;gt;\\n    &amp;lt;tbody&amp;gt;\\n        \\n        &amp;lt;tr&amp;gt;&amp;lt;td colspan=&amp;quot;6&amp;quot; class=&amp;quot;empty&amp;quot;&amp;gt;No tasks match your filters.&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;\\n        \\n    &amp;lt;/tbody&amp;gt;\\n&amp;lt;/table&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27; = text(&amp;lt;WrapperTestResponse 1767 bytes [200 OK]&amp;gt;)\nE        +        where &amp;lt;WrapperTestResponse 1767 bytes [200 OK]&amp;gt; = get(&amp;#x27;/tasks/999/edit&amp;#x27;, follow_redirects=True)\nE        +          where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:279: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/login]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/login]&#34;, &#34;duration&#34;: &#34;128 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/login]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;128 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, page = &amp;#x27;/login&amp;#x27;\n\n    @REG\n    @cov(ACC[&amp;quot;labels&amp;quot;])\n    @known_defect(&amp;quot;DEF-010&amp;quot;, &amp;quot;form labels are not associated with their inputs (WCAG 1.3.1 / 4.1.2)&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;page&amp;quot;, [&amp;quot;/login&amp;quot;, &amp;quot;/register&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_form_controls_have_labels_AT_W_025(client, page):\n        client.post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;a11y_user&amp;quot;, &amp;quot;password&amp;quot;: VALID_PASSWORD})\n        if page != &amp;quot;/tasks/new&amp;quot;:\n            client.get(&amp;quot;/logout&amp;quot;)\n&amp;gt;       assert unlabelled_controls(text(client.get(page))) == []\nE       AssertionError: assert [&amp;#x27;username&amp;#x27;, &amp;#x27;password&amp;#x27;] == []\nE         \nE         Left contains 2 more items, first extra item: &amp;#x27;username&amp;#x27;\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     &amp;#x27;username&amp;#x27;,\nE         +     &amp;#x27;password&amp;#x27;,\nE         + ]\n\ntest 06\\test_web.py:323: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/register]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/register]&#34;, &#34;duration&#34;: &#34;127 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/register]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;127 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, page = &amp;#x27;/register&amp;#x27;\n\n    @REG\n    @cov(ACC[&amp;quot;labels&amp;quot;])\n    @known_defect(&amp;quot;DEF-010&amp;quot;, &amp;quot;form labels are not associated with their inputs (WCAG 1.3.1 / 4.1.2)&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;page&amp;quot;, [&amp;quot;/login&amp;quot;, &amp;quot;/register&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_form_controls_have_labels_AT_W_025(client, page):\n        client.post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;a11y_user&amp;quot;, &amp;quot;password&amp;quot;: VALID_PASSWORD})\n        if page != &amp;quot;/tasks/new&amp;quot;:\n            client.get(&amp;quot;/logout&amp;quot;)\n&amp;gt;       assert unlabelled_controls(text(client.get(page))) == []\nE       AssertionError: assert [&amp;#x27;username&amp;#x27;, &amp;#x27;password&amp;#x27;] == []\nE         \nE         Left contains 2 more items, first extra item: &amp;#x27;username&amp;#x27;\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     &amp;#x27;username&amp;#x27;,\nE         +     &amp;#x27;password&amp;#x27;,\nE         + ]\n\ntest 06\\test_web.py:323: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/tasks/new]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/tasks/new]&#34;, &#34;duration&#34;: &#34;125 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_form_controls_have_labels_AT_W_025[/tasks/new]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;125 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, page = &amp;#x27;/tasks/new&amp;#x27;\n\n    @REG\n    @cov(ACC[&amp;quot;labels&amp;quot;])\n    @known_defect(&amp;quot;DEF-010&amp;quot;, &amp;quot;form labels are not associated with their inputs (WCAG 1.3.1 / 4.1.2)&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;page&amp;quot;, [&amp;quot;/login&amp;quot;, &amp;quot;/register&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_form_controls_have_labels_AT_W_025(client, page):\n        client.post(&amp;quot;/register&amp;quot;, data={&amp;quot;username&amp;quot;: &amp;quot;a11y_user&amp;quot;, &amp;quot;password&amp;quot;: VALID_PASSWORD})\n        if page != &amp;quot;/tasks/new&amp;quot;:\n            client.get(&amp;quot;/logout&amp;quot;)\n&amp;gt;       assert unlabelled_controls(text(client.get(page))) == []\nE       AssertionError: assert [&amp;#x27;title&amp;#x27;, &amp;#x27;de...&amp;#x27;, &amp;#x27;due_date&amp;#x27;] == []\nE         \nE         Left contains 4 more items, first extra item: &amp;#x27;title&amp;#x27;\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     &amp;#x27;title&amp;#x27;,...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_web.py:323: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_filter_controls_have_names_AT_W_026&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_filter_controls_have_names_AT_W_026&#34;, &#34;duration&#34;: &#34;125 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_filter_controls_have_names_AT_W_026&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;125 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;filter_names&amp;quot;])\n    @known_defect(&amp;quot;DEF-016&amp;quot;, &amp;quot;filter selects and search box have no accessible name (WCAG 4.1.2 / 3.3.2)&amp;quot;)\n    def test_filter_controls_have_names_AT_W_026(web_user):\n&amp;gt;       assert unlabelled_controls(text(web_user.get(&amp;quot;/&amp;quot;))) == []\nE       AssertionError: assert [&amp;#x27;category&amp;#x27;, &amp;#x27;status&amp;#x27;, &amp;#x27;q&amp;#x27;] == []\nE         \nE         Left contains 3 more items, first extra item: &amp;#x27;category&amp;#x27;\nE         \nE         Full diff: (-: missing in left side, +: extra in left side)\nE         - []\nE         + [\nE         +     &amp;#x27;category&amp;#x27;,...\nE         \nE         ...Full output truncated, use &amp;#x27;-vv&amp;#x27; to show\n\ntest 06\\test_web.py:330: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_toggle_button_has_descriptive_name_AT_W_027&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_toggle_button_has_descriptive_name_AT_W_027&#34;, &#34;duration&#34;: &#34;132 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_toggle_button_has_descriptive_name_AT_W_027&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;132 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;toggle_name&amp;quot;])\n    @known_defect(&amp;quot;DEF-014&amp;quot;, &amp;quot;toggle button&amp;#x27;s accessible name is just &amp;#x27;\u25cb&amp;#x27; / &amp;#x27;\u2713&amp;#x27; (WCAG 4.1.2)&amp;quot;)\n    def test_toggle_button_has_descriptive_name_AT_W_027(web_user):\n        web_user.post(&amp;quot;/tasks/new&amp;quot;, data={&amp;quot;title&amp;quot;: &amp;quot;Buy groceries&amp;quot;})\n        button = re.search(r&amp;#x27;&amp;lt;button[^&amp;gt;]*class=&amp;quot;check-btn&amp;quot;[^&amp;gt;]*&amp;gt;&amp;#x27;, text(web_user.get(&amp;quot;/&amp;quot;))).group(0)\n&amp;gt;       assert &amp;quot;aria-label=&amp;quot; in button and &amp;quot;Buy groceries&amp;quot; in button\nE       assert (&amp;#x27;aria-label=&amp;#x27; in &amp;#x27;&amp;lt;button type=&amp;quot;submit&amp;quot; class=&amp;quot;check-btn&amp;quot;&amp;gt;&amp;#x27;)\n\ntest 06\\test_web.py:339: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_table_headers_not_empty_AT_W_028&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_table_headers_not_empty_AT_W_028&#34;, &#34;duration&#34;: &#34;129 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_table_headers_not_empty_AT_W_028&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;129 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(ACC[&amp;quot;table_headers&amp;quot;])\n    @known_defect(&amp;quot;DEF-019&amp;quot;, &amp;quot;first and last task-table headers are empty (WCAG 1.3.1)&amp;quot;)\n    def test_table_headers_not_empty_AT_W_028(web_user):\n        headers = re.findall(r&amp;quot;&amp;lt;th&amp;gt;(.*?)&amp;lt;/th&amp;gt;&amp;quot;, text(web_user.get(&amp;quot;/&amp;quot;)), re.S)\n&amp;gt;       assert all(h.strip() for h in headers)\nE       assert False\nE        +  where False = all(&amp;lt;generator object test_table_headers_not_empty_AT_W_028.&amp;lt;locals&amp;gt;.&amp;lt;genexpr&amp;gt; at 0x0000024423774D40&amp;gt;)\n\ntest 06\\test_web.py:347: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/]&#34;, &#34;duration&#34;: &#34;127 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;127 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, url = &amp;#x27;/&amp;#x27;\n\n    @REG\n    @cov(BB[&amp;quot;logout_back&amp;quot;])\n    @known_defect(&amp;quot;DEF-026&amp;quot;, &amp;quot;authenticated pages are sent without Cache-Control: no-store [found in Week 6]&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;url&amp;quot;, [&amp;quot;/&amp;quot;, &amp;quot;/dashboard&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_authenticated_pages_not_cacheable_AT_W_030(web_user, url):\n&amp;gt;       assert &amp;quot;no-store&amp;quot; in web_user.get(url).headers.get(&amp;quot;Cache-Control&amp;quot;, &amp;quot;&amp;quot;)\nE       AssertionError: assert &amp;#x27;no-store&amp;#x27; in &amp;#x27;&amp;#x27;\nE        +  where &amp;#x27;&amp;#x27; = get(&amp;#x27;Cache-Control&amp;#x27;, &amp;#x27;&amp;#x27;)\nE        +    where get = Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1767&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]).get\nE        +      where Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1767&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]) = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.headers\nE        +        where &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt; = get(&amp;#x27;/&amp;#x27;)\nE        +          where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:355: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/dashboard]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/dashboard]&#34;, &#34;duration&#34;: &#34;130 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/dashboard]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;130 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, url = &amp;#x27;/dashboard&amp;#x27;\n\n    @REG\n    @cov(BB[&amp;quot;logout_back&amp;quot;])\n    @known_defect(&amp;quot;DEF-026&amp;quot;, &amp;quot;authenticated pages are sent without Cache-Control: no-store [found in Week 6]&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;url&amp;quot;, [&amp;quot;/&amp;quot;, &amp;quot;/dashboard&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_authenticated_pages_not_cacheable_AT_W_030(web_user, url):\n&amp;gt;       assert &amp;quot;no-store&amp;quot; in web_user.get(url).headers.get(&amp;quot;Cache-Control&amp;quot;, &amp;quot;&amp;quot;)\nE       AssertionError: assert &amp;#x27;no-store&amp;#x27; in &amp;#x27;&amp;#x27;\nE        +  where &amp;#x27;&amp;#x27; = get(&amp;#x27;Cache-Control&amp;#x27;, &amp;#x27;&amp;#x27;)\nE        +    where get = Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1295&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]).get\nE        +      where Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1295&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]) = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.headers\nE        +        where &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt; = get(&amp;#x27;/dashboard&amp;#x27;)\nE        +          where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:355: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/tasks/new]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/tasks/new]&#34;, &#34;duration&#34;: &#34;129 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_authenticated_pages_not_cacheable_AT_W_030[/tasks/new]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;129 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;web_user = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;, url = &amp;#x27;/tasks/new&amp;#x27;\n\n    @REG\n    @cov(BB[&amp;quot;logout_back&amp;quot;])\n    @known_defect(&amp;quot;DEF-026&amp;quot;, &amp;quot;authenticated pages are sent without Cache-Control: no-store [found in Week 6]&amp;quot;)\n    @pytest.mark.parametrize(&amp;quot;url&amp;quot;, [&amp;quot;/&amp;quot;, &amp;quot;/dashboard&amp;quot;, &amp;quot;/tasks/new&amp;quot;])\n    def test_authenticated_pages_not_cacheable_AT_W_030(web_user, url):\n&amp;gt;       assert &amp;quot;no-store&amp;quot; in web_user.get(url).headers.get(&amp;quot;Cache-Control&amp;quot;, &amp;quot;&amp;quot;)\nE       AssertionError: assert &amp;#x27;no-store&amp;#x27; in &amp;#x27;&amp;#x27;\nE        +  where &amp;#x27;&amp;#x27; = get(&amp;#x27;Cache-Control&amp;#x27;, &amp;#x27;&amp;#x27;)\nE        +    where get = Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1304&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]).get\nE        +      where Headers([(&amp;#x27;Content-Type&amp;#x27;, &amp;#x27;text/html; charset=utf-8&amp;#x27;), (&amp;#x27;Content-Length&amp;#x27;, &amp;#x27;1304&amp;#x27;), (&amp;#x27;Vary&amp;#x27;, &amp;#x27;Cookie&amp;#x27;)]) = &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt;.headers\nE        +        where &amp;lt;WrapperTestResponse streamed [200 OK]&amp;gt; = get(&amp;#x27;/tasks/new&amp;#x27;)\nE        +          where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:355: AssertionError\n&#34;}], &#34;test 06/test_web.py::test_viewport_meta_present_AT_W_029&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;XFailed&#34;, &#34;testId&#34;: &#34;test 06/test_web.py::test_viewport_meta_present_AT_W_029&#34;, &#34;duration&#34;: &#34;10 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;XFailed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;test 06/test_web.py::test_viewport_meta_present_AT_W_029&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;10 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;client = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;\n\n    @REG\n    @cov(&amp;quot;TC-CMP-005&amp;quot;)\n    @known_defect(&amp;quot;DEF-020&amp;quot;, &amp;quot;no &amp;lt;meta name=viewport&amp;gt;; phones render the 980 px desktop layout&amp;quot;)\n    def test_viewport_meta_present_AT_W_029(client):\n&amp;gt;       assert re.search(r&amp;#x27;&amp;lt;meta name=&amp;quot;viewport&amp;quot; content=&amp;quot;width=device-width&amp;#x27;, text(client.get(&amp;quot;/login&amp;quot;)))\nE       assert None\nE        +  where None = &amp;lt;function search at 0x000002441DFA2E50&amp;gt;(&amp;#x27;&amp;lt;meta name=&amp;quot;viewport&amp;quot; content=&amp;quot;width=device-width&amp;#x27;, &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;Log in \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/login&amp;quot;&amp;gt;PyTodo Pro&amp;lt;/a&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;auth-card&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;Log in&amp;lt;/h1&amp;gt;\\n    \\n    &amp;lt;form method=&amp;quot;post&amp;quot;&amp;gt;\\n        &amp;lt;label&amp;gt;Username&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;username&amp;quot; required&amp;gt;\\n        &amp;lt;label&amp;gt;Password&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;password&amp;quot; name=&amp;quot;password&amp;quot; required&amp;gt;\\n        &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;Log in&amp;lt;/button&amp;gt;\\n    &amp;lt;/form&amp;gt;\\n    &amp;lt;p class=&amp;quot;muted&amp;quot;&amp;gt;No account? &amp;lt;a href=&amp;quot;/register&amp;quot;&amp;gt;Register&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27;)\nE        +    where &amp;lt;function search at 0x000002441DFA2E50&amp;gt; = re.search\nE        +    and   &amp;#x27;&amp;lt;!doctype html&amp;gt;\\n&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;\\n&amp;lt;head&amp;gt;\\n    &amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;\\n    &amp;lt;title&amp;gt;Log in \u2014 PyTodo Pro&amp;lt;/title&amp;gt;\\n    &amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;/static/style.css&amp;quot;&amp;gt;\\n&amp;lt;/head&amp;gt;\\n&amp;lt;body&amp;gt;\\n    &amp;lt;nav class=&amp;quot;topnav&amp;quot;&amp;gt;\\n        &amp;lt;a class=&amp;quot;brand&amp;quot; href=&amp;quot;/login&amp;quot;&amp;gt;PyTodo Pro&amp;lt;/a&amp;gt;\\n        \\n    &amp;lt;/nav&amp;gt;\\n    &amp;lt;div class=&amp;quot;container&amp;quot;&amp;gt;\\n        \\n&amp;lt;div class=&amp;quot;auth-card&amp;quot;&amp;gt;\\n    &amp;lt;h1&amp;gt;Log in&amp;lt;/h1&amp;gt;\\n    \\n    &amp;lt;form method=&amp;quot;post&amp;quot;&amp;gt;\\n        &amp;lt;label&amp;gt;Username&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;text&amp;quot; name=&amp;quot;username&amp;quot; required&amp;gt;\\n        &amp;lt;label&amp;gt;Password&amp;lt;/label&amp;gt;\\n        &amp;lt;input type=&amp;quot;password&amp;quot; name=&amp;quot;password&amp;quot; required&amp;gt;\\n        &amp;lt;button type=&amp;quot;submit&amp;quot;&amp;gt;Log in&amp;lt;/button&amp;gt;\\n    &amp;lt;/form&amp;gt;\\n    &amp;lt;p class=&amp;quot;muted&amp;quot;&amp;gt;No account? &amp;lt;a href=&amp;quot;/register&amp;quot;&amp;gt;Register&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;\\n&amp;lt;/div&amp;gt;\\n\\n    &amp;lt;/div&amp;gt;\\n&amp;lt;/body&amp;gt;\\n&amp;lt;/html&amp;gt;&amp;#x27; = text(&amp;lt;WrapperTestResponse 722 bytes [200 OK]&amp;gt;)\nE        +      where &amp;lt;WrapperTestResponse 722 bytes [200 OK]&amp;gt; = get(&amp;#x27;/login&amp;#x27;)\nE        +        where get = &amp;lt;FlaskClient &amp;lt;Flask &amp;#x27;app&amp;#x27;&amp;gt;&amp;gt;.get\n\ntest 06\\test_web.py:362: AssertionError\n&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;regression_report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+  </body>
+</html>
